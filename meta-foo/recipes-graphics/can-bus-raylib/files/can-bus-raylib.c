@@ -21,8 +21,8 @@
 const uint8_t g_MSG_CAN_VOLUP[] = {0x02, 0x01, 0x00, 0x01, 0x00};
 const uint8_t g_MSG_CAN_VOLDOWN[] = {0x02, 0x02, 0x00, 0x02, 0x00};
 const uint8_t g_MSG_CAN_MUTE[] = {0x02, 0x40, 0x00, 0x00, 0x00};
-const uint8_t g_MSG_CAN_LOCK[] = {0x0F, 0x07, 0x20, 0xAA};
-const uint8_t g_MSG_CAN_UNLOCK[] = {0x0F, 0x07, 0x50, 0x55};
+const uint8_t g_MSG_CAN_LOCK[] = {0x0F, 0x07, 0x20, 0xAA, 0xA8, 0x16, 0x47, 0x0A};
+const uint8_t g_MSG_CAN_UNLOCK[] = {0x0F, 0x07, 0x50, 0x55, 0xA8, 0x16, 0x47, 0x0A};
 
 void canSend(int fd, uint32_t id, uint8_t len, const uint8_t *data);
 
@@ -50,8 +50,8 @@ int main(void)
 
     const int screenWidth = 800;
     const int screenHeight = 450;
-    
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
+    SetConfigFlags(FLAG_FULLSCREEN_MODE | FLAG_MSAA_4X_HINT);
+    //SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "CAN bus window");
     SetGesturesEnabled(GESTURE_TAP | GESTURE_HOLD);
     SetTargetFPS(60);
@@ -83,7 +83,7 @@ int main(void)
 
         Vector2 inputPoint = GetMousePosition();
         bool isInteracting = (GetTouchPointCount() > 0) || IsMouseButtonDown(MOUSE_BUTTON_LEFT);
-        bool isReleased = IsMouseButtonReleased(MOUSE_BUTTON_LEFT) || IsGestureDetected(GESTURE_TAP);
+        bool isReleased = IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
 
         if (GetTouchPointCount() > 0) inputPoint = GetTouchPosition(0);
 
@@ -121,7 +121,7 @@ int main(void)
 
 
             DrawText("THROTTLE POSITION", 200, 60, 20, GRAY);
-            DrawRectangle(200, 90, 400, 40, DARKGRAY); 
+            DrawRectangle(200, 90, 400, 40, GetColor(0x282828FF)); 
             DrawRectangle(200, 90, (int)(tps_percentage * 4), 40, SKYBLUE);
 
             const char* tpsText = TextFormat("%d %%", tps_percentage);
@@ -130,7 +130,7 @@ int main(void)
             DrawText(tpsText, 200 + (400 / 2) - (tpsWidth / 2), 140, tpsFontSize, WHITE);
 
             DrawText("RPM", 200, 200, 20, GRAY);
-            DrawRectangle(200, 230, 400, 40, DARKGRAY); 
+            DrawRectangle(200, 230, 400, 40, GetColor(0x282828FF)); 
             DrawRectangle(200, 230, (int)(rpm / 16), 40, SKYBLUE);
 
             const char* rpmText = TextFormat("%d 1/min", rpm);
@@ -140,14 +140,14 @@ int main(void)
 
             int fontSizeVol = 40;
             const char* txtVolUp = "+";
-            DrawRectangleRec(btnVolUp, CheckCollisionPointRec(inputPoint, btnVolUp) && isInteracting ? DARKGRAY : GRAY);
+            DrawRectangleRec(btnVolUp, CheckCollisionPointRec(inputPoint, btnVolUp) && isInteracting ? GRAY : DARKGRAY);
             DrawText(txtVolUp, 
                     btnVolUp.x + (btnVolUp.width / 2) - (MeasureText(txtVolUp, fontSizeVol) / 2), 
                     btnVolUp.y + (btnVolUp.height / 2) - (fontSizeVol / 2), 
                     fontSizeVol, WHITE);
 
             const char* txtVolDown = "-";
-            DrawRectangleRec(btnVolDown, CheckCollisionPointRec(inputPoint, btnVolDown) && isInteracting ? DARKGRAY : GRAY);
+            DrawRectangleRec(btnVolDown, CheckCollisionPointRec(inputPoint, btnVolDown) && isInteracting ? GRAY : DARKGRAY);
             DrawText(txtVolDown, 
                     btnVolDown.x + (btnVolDown.width / 2) - (MeasureText(txtVolDown, fontSizeVol) / 2), 
                     btnVolDown.y + (btnVolDown.height / 2) - (fontSizeVol / 2), 
@@ -155,7 +155,7 @@ int main(void)
 
             int fontSizeMute = 18;
             const char* txtMute = isMuted ? "UNMUTE" : "MUTE";
-            DrawRectangleRec(btnMute, isMuted ? RED : DARKGREEN);
+            DrawRectangleRec(btnMute, isMuted ? DARKGREEN : RED);
             DrawText(txtMute, 
                     btnMute.x + (btnMute.width / 2) - (MeasureText(txtMute, fontSizeMute) / 2), 
                     btnMute.y + (btnMute.height / 2) - (fontSizeMute / 2), 
@@ -163,7 +163,7 @@ int main(void)
 
             int fontSizeLock = 18;
             const char* txtLock = "LOCK";
-            DrawRectangleRec(btnLock, CheckCollisionPointRec(inputPoint, btnLock) && isInteracting ? DARKGRAY : GRAY);
+            DrawRectangleRec(btnLock, CheckCollisionPointRec(inputPoint, btnLock) && isInteracting ? GRAY : DARKGRAY);
             DrawText(txtLock, 
                     btnLock.x + (btnLock.width / 2) - (MeasureText(txtLock, fontSizeLock) / 2), 
                     btnLock.y + (btnLock.height / 2) - (fontSizeLock / 2), 
@@ -171,13 +171,13 @@ int main(void)
 
 
             const char* txtUnlock = "UNLOCK";
-            DrawRectangleRec(btnUnlock, CheckCollisionPointRec(inputPoint, btnUnlock) && isInteracting ? DARKGRAY : GRAY);
+            DrawRectangleRec(btnUnlock, CheckCollisionPointRec(inputPoint, btnUnlock) && isInteracting ? GRAY : DARKGRAY);
             DrawText(txtUnlock, 
                     btnUnlock.x + (btnUnlock.width / 2) - (MeasureText(txtUnlock, fontSizeLock) / 2), 
                     btnUnlock.y + (btnUnlock.height / 2) - (fontSizeLock / 2), 
                     fontSizeLock, WHITE);
 
-            if (isInteracting) DrawCircleV(inputPoint, 15, Fade(YELLOW, 0.3f));
+            //if (isInteracting) DrawCircleV(inputPoint, 15, Fade(YELLOW, 0.3f));
             DrawFPS(700, 20);
         EndDrawing();
     }
