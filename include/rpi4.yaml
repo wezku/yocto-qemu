@@ -17,6 +17,11 @@ repos:
         path: sources/meta-wayland
         branch: scarthgap
 
+    meta-webkit:
+        url: https://github.com/Igalia/meta-webkit.git
+        path: sources/meta-webkit
+        branch: scarthgap-latest
+
 local_conf_header:
     raspberrypi: |
         RPI_USE_U_BOOT = "1"
@@ -29,12 +34,13 @@ local_conf_header:
         CAN1_INTERRUPT_PIN = "16"
         VC4DTBO = "vc4-fkms-v3d"
         RPI_EXTRA_CONFIG = "hdmi_force_hotplug=1 \n display_auto_detect=1"
-        IMAGE_INSTALL:append = " kernel-image kernel-devicetree linux-firmware-rpidistro-bcm43455 linux-firmware-rpidistro-bcm43456 wpa-supplicant iw kernel-modules fake-hwclock can-utils libsocketcan"
+        IMAGE_INSTALL:append = " kernel-image kernel-devicetree linux-firmware-rpidistro-bcm43455 linux-firmware-rpidistro-bcm43456 wpa-supplicant iw kernel-modules fake-hwclock can-utils libsocketcan wpewebkit cog"
         DISTRO_FEATURES:append = " wifi pam"
         RPI_USE_U_BOOT = "1"
         KERNEL_IMAGETYPE = "Image"
         RPI_KERNEL_IMAGE = "Image"
         PREFERRED_PROVIDER_virtual/kernel = "linux-raspberrypi"
+        PREFERRED_PROVIDER_virtual/wpebackend = "wpebackend-fdo"
         BOOT_SPACE = "131072"
         LICENSE_FLAGS_ACCEPTED:append = " synaptics-killswitch"
 
