@@ -11,7 +11,8 @@ repos:
       meta-networking:
       meta-python:
       meta-multimedia:
+      meta-webserver:
 
 local_conf_header:
   meta-oe: |
-    IMAGE_INSTALL:append = " screen jq jansson"
+    IMAGE_INSTALL:append = " screen jq jansson nginx"
